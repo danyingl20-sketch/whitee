@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nives九宫格排版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f7f7f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        header h1 {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 12px;
+            color: #8c8c8c;
+            letter-spacing: 2px;
+        }
+        .control-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 25px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            color: #555;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .btn-clear {
+            background: #f2f2f2;
+            color: #888;
+        }
+        #file-input {
+            display: none;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 800px;
+        }
+        .grid-item {
+            position: relative;
+            width: 100%;
+            padding-top: 177.77%;
+            background: #eaeaea;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .grid-item img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .badge {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Nives 九宫格排版</h1>
+        <p>INFINITE LAYOUT TOOL</p>
+    </header>
+    <div class="control-container">
+        <label for="file-input" class="btn">批量上传图片</label>
+        <button class="btn btn-clear" id="clear-all">清空全部</button>
+        <input type="file" id="file-input" accept="image/*" multiple>
+    </div>
+    <div class="grid-container" id="grid-container"></div>
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const gridContainer = document.getElementById('grid-container');
+        const clearAllBtn = document.getElementById('clear-all');
+        let imageList = [];
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            let count = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    imageList.push(ev.target.result);
+                    count++;
+                    if(count === files.length) renderGrid();
+                }
+                reader.readAsDataURL(file);
+            });
+            fileInput.value = '';
+        });
+        function renderGrid() {
+            gridContainer.innerHTML = '';
+            imageList.forEach((src, i) => {
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+                const img = document.createElement('img');
+                img.src = src;
+                item.appendChild(img);
+                const badge = document.createElement('div');
+                badge.className = 'badge';
+                badge.innerText = i + 1;
+                item.appendChild(badge);
+                item.addEventListener('click', () => {
+                    imageList.splice(i, 1);
+                    renderGrid();
+                });
+                gridContainer.appendChild(item);
+            });
+        }
+        clearAllBtn.addEventListener('click', () => {
+            if(confirm('确定清空所有图片吗？')) {
+                imageList = [];
+                renderGrid();
+            }
+        });
+    </script>
+</body>
+</html>
